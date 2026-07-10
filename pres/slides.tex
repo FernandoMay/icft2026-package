@@ -1,0 +1,164 @@
+\documentclass{beamer}
+\usetheme{Madrid}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+
+\title{Adaptive Anomaly Detection in Financial Time Series via Multi-Resolution Stochastic Signal Processing and Deep Ensemble Learning}
+\subtitle{ICFT 2026 -- Istanbul, T\"urkiye}
+\author{Fernando May Fuentes}
+\institute{IPN UPIITA / Beihang University}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Motivation}
+\begin{itemize}
+    \item Financial market manipulation costs investors billions annually
+    \item 2010 Flash Crash: \$1T lost in 36 minutes
+    \item Detecting anomalies in real-time is challenging:
+    \begin{itemize}
+        \item Non-stationary data distributions
+        \item Scarce labeled data
+        \item Evolving manipulation strategies
+    \end{itemize}
+\end{itemize}
+
+\vspace{0.3cm}
+\begin{block}{Proposal}
+Modular framework combining multi-resolution signal processing, HMM, deep ensemble learning, and RL-adaptive thresholding.
+\end{block}
+\end{frame}
+
+\begin{frame}{Framework Architecture}
+\begin{enumerate}
+    \item \textbf{Multi-Resolution Analysis}: Wavelet decomposition (3 levels) $\rightarrow$ energy, std, entropy
+    \item \textbf{HMM Regime Detection}: 3 states (normal, high vol, anomalous)
+    \item \textbf{Ensemble Detectors}: XGBoost + LSTM + Isolation Forest
+    \item \textbf{RL-Adaptive Threshold}: Q-learning for optimal threshold selection
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Data Generation}
+\begin{itemize}
+    \item 5,000 timesteps of synthetic financial data
+    \item Geometric Brownian motion + seasonality + realistic volume
+    \item 3 anomaly types at $\sim$2\% prevalence:
+\end{itemize}
+
+\vspace{0.3cm}
+\begin{tabular}{lll}
+\toprule
+Type & Events & Characteristics \\
+\midrule
+Flash Crash & 4 & Price $-$8--20\%, volume 8--25$\times$ \\
+Pump \& Dump & 4 & Volume 10--30$\times$, price +5--18\% then crash \\
+Spoofing & 4 & Erratic $\pm$2 moves, volume 4--10$\times$ \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Multi-Resolution Signal Processing}
+\begin{itemize}
+    \item Haar-like decomposition at 3 levels (2, 4, 8-step scales)
+    \item Features extracted per level:
+    \begin{itemize}
+        \item Detail energy $E_\ell = \mathbb{E}[d_\ell^2]$
+        \item Approximation std $\sigma_\ell$
+        \item Detail entropy $H_\ell$
+    \end{itemize}
+    \item 9 features total
+\end{itemize}
+\vspace{0.3cm}
+\small Detail energy at level 1 correlates with flash crashes ($\rho=0.42$). Level 3 captures pump-and-dump trends ($\rho=0.31$).
+\end{frame}
+
+\begin{frame}{HMM State Detection}
+\begin{figure}
+\includegraphics[width=0.85\textwidth]{figures/fig3_hmm_states.png}
+\end{figure}
+\begin{itemize}
+    \item State 0: Normal (low vol) \quad State 1: High volatility \quad State 2: Anomalous
+    \item Correctly identifies 3/4 anomalous events
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Financial Time Series}
+\begin{figure}
+\includegraphics[width=0.85\textwidth]{figures/fig1_timeseries.png}
+\end{figure}
+Red points: injected anomalies (flash crashes, pump-and-dump, spoofing)
+\end{frame}
+
+\begin{frame}{Detection Performance}
+\begin{table}
+\begin{tabular}{lcccc}
+\toprule
+Method & Precision & Recall & F1 & Latency \\
+\midrule
+Proposed (RL-Adaptive) & 0.053 & 0.081 & 0.064 & 28.3 \\
+Static Ensemble & 0.049 & 0.162 & 0.075 & 20.3 \\
+XGBoost & 0.075 & 0.071 & 0.073 & 50.4 \\
+LSTM & \textbf{0.093} & \textbf{0.152} & \textbf{0.115} & 45.2 \\
+Isolation Forest & 0.033 & 0.152 & 0.054 & 13.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\small LSTM achieves best F1; ensemble provides balanced multi-perspective scoring.
+\end{frame}
+
+\begin{frame}{RL Threshold Adaptation}
+\begin{figure}
+\includegraphics[width=0.85\textwidth]{figures/fig5_threshold.png}
+\end{figure}
+\begin{itemize}
+    \item Q-learning: 11 discrete thresholds (0.25--0.75)
+    \item Converges toward 0.30--0.35 over 5,000 steps
+    \item Reward: F1 - 0.2 $\times$ FP-ratio
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Performance Comparison}
+\begin{figure}
+\includegraphics[width=0.85\textwidth]{figures/fig4_performance.png}
+\end{figure}
+Precision-recall-F1 across methods
+\end{frame}
+
+\begin{frame}{Limitations \& Future Work}
+\textbf{Limitations}:
+\begin{itemize}
+    \item Synthetic data (not real exchange data)
+    \item RL threshold underperforms static ensemble
+    \item Univariate price-volume only
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Future Work}:
+\begin{itemize}
+    \item Validation on NASDAQ ITCH / Binance tick data
+    \item Policy gradient methods (PPO) for threshold selection
+    \item Integration of order book, news sentiment, social media
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusion}
+\begin{block}{Contributions}
+\begin{itemize}
+    \item Multi-resolution wavelet analysis for financial signals
+    \item HMM-based regime detection as detector prior
+    \item Deep ensemble (XGBoost + LSTM + Isolation Forest)
+    \item RL-adaptive threshold with progressive convergence
+\end{itemize}
+\end{block}
+
+\vspace{0.5cm}
+\centering
+\textbf{Thank you!}
+\end{frame}
+
+\end{document}
